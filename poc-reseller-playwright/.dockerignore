@@ -18,6 +18,7 @@ output
 *.pem
 *.key
 *.p12
+seccomp_profile.json
 *.sqlite
 *.db
 .DS_Store

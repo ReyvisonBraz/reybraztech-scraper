@@ -33,6 +33,18 @@ A fixture responde a busca por `POST`; isso demonstra que método HTTP sozinho n
 
 O logger é obrigatório para a função de busca; sem ele, a busca nem começa. O POC não inclui sink de log em arquivo ou console: os testes validam apenas o contrato minimizado do callback. Um sink real deverá ganhar testes de redação de stdout/stderr e artefatos antes de ser adicionado.
 
-## Evolução autorizada
+## Sessão headed opt-in para o operador
 
-Depois de aprovar o smoke test local, uma etapa separada pode validar login e busca somente leitura no painel real com operador presente. CAPTCHA/MFA ficam para o operador; não usar solver ou bypass. Renew e demais operações de escrita não fazem parte deste POC.
+O POC offline continua usando `Dockerfile` e `--network=none`. A variante `Dockerfile.operator` adiciona Xvfb + x11vnc + noVNC para uma sessão visível e separada; ela não é iniciada pelos testes e permite acesso de rede ao painel apenas no perfil explicitamente opt-in.
+
+```sh
+docker build -f Dockerfile.operator -t reseller-playwright-operator:issue-12 .
+PANEL_URL=https://panel-web.resell.media/#/login \
+PANEL_ACCOUNT="account-autorizado" \
+EXPECTED_BUYER_NAME="buyer-name-esperado" \
+  sh ./scripts/start-operator-session.sh panel
+```
+
+O launcher cria arquivos temporários com modo restrito, monta-os read-only e publica o viewer somente em `127.0.0.1:6080`. O operador completa credenciais, CAPTCHA e MFA manualmente no viewer. O navegador tem contexto efêmero, não grava storageState e bloqueia requests do browser para origens fora do painel; origens opcionais de analytics/icon continuam bloqueadas. Para encerrar e apagar os arquivos temporários, rode `sh ./scripts/stop-operator-session.sh`.
+
+Após login, o modo panel busca pelo Account exato, valida a linha única e abre o menu Renew apenas para inspecionar a prévia Basic Plan / Monthly points / 1Month. Pode abrir a confirmação final `Please confirm whether to renew this account`, mas **nunca clica em OK**. Se a configuração mudar, a linha ficar ambígua, a UI mudar ou houver uma origem não aprovada, o fluxo para. CAPTCHA/MFA ficam sempre com o operador; não usar solver ou bypass.
