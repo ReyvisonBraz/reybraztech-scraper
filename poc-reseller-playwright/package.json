@@ -7,7 +7,7 @@
     "node": ">=22"
   },
   "scripts": {
-    "test": "node ./scripts/assert-isolated-network.mjs && npm run versions:check && playwright test",
+    "test": "node ./scripts/assert-isolated-network.mjs && npm run versions:check && node --test ./tests/*.unit.test.js && playwright test",
     "versions:check": "node ./scripts/browser-version.mjs",
     "versions:inspect": "node ./scripts/browser-version.mjs --print"
   },
